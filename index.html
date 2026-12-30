@@ -83,6 +83,15 @@
       .form-wrap { padding: 1.5rem; }
       .venture-actions { flex-direction: column; align-items: flex-start; }
     }
+      /* Snake game */
+    .snake-sec { padding: 0 0 2rem; }
+    .sg-wrap { margin-top: 1.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; max-width: 400px; }
+    .sg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+    .sg-top b { color: var(--text-primary); font-weight: 500; font-size: 16px; letter-spacing: 0; margin-left: 6px; }
+    .sg-btn { font-family: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); background: transparent; border: 1px solid var(--gold); border-radius: 4px; padding: 0.55rem 1.1rem; cursor: pointer; }
+    .sg-btn:hover { background: var(--gold); color: #ffffff; }
+    #snakeGame { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; border: 1px solid var(--border); border-radius: 6px; background: #fbfaf8; }
+    .sg-help { margin-top: 0.85rem; font-size: 12px; color: var(--text-dim); line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -191,6 +200,268 @@
       </div>
     </div>
   </article>
+
+    <section class="snake-sec" id="snake" aria-label="Snake game">
+    <div class="section-label">Take a break</div>
+    <div class="sg-wrap">
+      <div class="sg-top">
+        <span>Score <b id="snakeScore">0</b></span>
+        <button class="sg-btn" id="snakePlay" type="button">Play</button>
+      </div>
+      <canvas id="snakeGame" aria-label="Snake game board"></canvas>
+      <p class="sg-help">Arrow keys or WASD to move. Space to pause. On a phone, swipe on the board.</p>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    var COLS = 18
+    var ROWS = 18
+    var CELL = 20
+    var SIZE = COLS * CELL
+    var SPEED = 120
+
+    var canvas = document.getElementById('snakeGame')
+    if (!canvas) return
+    var ctx = canvas.getContext('2d')
+    var scoreEl = document.getElementById('snakeScore')
+    var btn = document.getElementById('snakePlay')
+    var dpr = Math.min(window.devicePixelRatio || 1, 3)
+    canvas.width = SIZE * dpr
+    canvas.height = SIZE * dpr
+    ctx.scale(dpr, dpr)
+
+    var snake = []
+    var dir = { x: 1, y: 0 }
+    var queue = []
+    var food = { x: 0, y: 0 }
+    var score = 0
+    var state = 'ready'
+    var message = ''
+    var inView = true
+    var looping = false
+    var last = 0
+    var acc = 0
+
+    function reset() {
+      snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }]
+      dir = { x: 1, y: 0 }
+      queue = []
+      score = 0
+      scoreEl.textContent = '0'
+      placeFood()
+    }
+
+    function placeFood() {
+      var free = []
+      for (var y = 0; y < ROWS; y++) {
+        for (var x = 0; x < COLS; x++) {
+          var used = false
+          for (var i = 0; i < snake.length; i++) {
+            if (snake[i].x === x && snake[i].y === y) { used = true; break }
+          }
+          if (!used) free.push({ x: x, y: y })
+        }
+      }
+      if (!free.length) return false
+      food = free[Math.floor(Math.random() * free.length)]
+      return true
+    }
+
+    function setUI() {
+      if (state === 'ready') btn.textContent = 'Play'
+      else if (state === 'running') btn.textContent = 'Restart'
+      else if (state === 'paused') btn.textContent = 'Resume'
+      else btn.textContent = 'Play again'
+      canvas.style.touchAction = state === 'running' ? 'none' : 'auto'
+    }
+
+    function endGame(text) {
+      state = 'over'
+      message = text
+      setUI()
+    }
+
+    function turn(dx, dy) {
+      var prev = queue.length ? queue[queue.length - 1] : dir
+      if (dx === prev.x && dy === prev.y) return
+      if (dx === -prev.x && dy === -prev.y) return
+      if (queue.length < 2) queue.push({ x: dx, y: dy })
+    }
+
+    function step() {
+      if (queue.length) dir = queue.shift()
+      var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y }
+      if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS) { endGame('Game over'); return }
+      var eating = head.x === food.x && head.y === food.y
+      var body = eating ? snake : snake.slice(0, snake.length - 1)
+      for (var i = 0; i < body.length; i++) {
+        if (body[i].x === head.x && body[i].y === head.y) { endGame('Game over'); return }
+      }
+      snake.unshift(head)
+      if (eating) {
+        score += 1
+        scoreEl.textContent = String(score)
+        if (!placeFood()) endGame('You filled the board')
+      } else {
+        snake.pop()
+      }
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath()
+      ctx.moveTo(x + r, y)
+      ctx.arcTo(x + w, y, x + w, y + h, r)
+      ctx.arcTo(x + w, y + h, x, y + h, r)
+      ctx.arcTo(x, y + h, x, y, r)
+      ctx.arcTo(x, y, x + w, y, r)
+      ctx.closePath()
+    }
+
+    function draw() {
+      for (var y = 0; y < ROWS; y++) {
+        for (var x = 0; x < COLS; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#fbfaf8' : '#f4f2ec'
+          ctx.fillRect(x * CELL, y * CELL, CELL, CELL)
+        }
+      }
+      ctx.fillStyle = '#a07830'
+      ctx.beginPath()
+      ctx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL / 2 - 4, 0, Math.PI * 2)
+      ctx.fill()
+      for (var i = snake.length - 1; i >= 0; i--) {
+        ctx.fillStyle = i === 0 ? '#0f0e0c' : '#4a4740'
+        roundRect(snake[i].x * CELL + 1, snake[i].y * CELL + 1, CELL - 2, CELL - 2, 5)
+        ctx.fill()
+      }
+      var cx = snake[0].x * CELL + CELL / 2
+      var cy = snake[0].y * CELL + CELL / 2
+      ctx.fillStyle = '#ffffff'
+      for (var side = -1; side <= 1; side += 2) {
+        ctx.beginPath()
+        ctx.arc(cx + dir.x * 4 - dir.y * 4 * side, cy + dir.y * 4 + dir.x * 4 * side, 2, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      if (state !== 'running') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'
+        ctx.fillRect(0, 0, SIZE, SIZE)
+        ctx.textAlign = 'center'
+        ctx.fillStyle = '#0f0e0c'
+        ctx.font = '28px "EB Garamond", Georgia, serif'
+        var title = 'Snake'
+        var sub = 'Press Play'
+        if (state === 'paused') { title = 'Paused'; sub = 'Press Resume or Space' }
+        if (state === 'over') { title = message; sub = 'Score ' + score + '. Press Play again' }
+        ctx.fillText(title, SIZE / 2, SIZE / 2 - 4)
+        ctx.fillStyle = '#8a8680'
+        ctx.font = '13px sans-serif'
+        ctx.fillText(sub, SIZE / 2, SIZE / 2 + 20)
+      }
+    }
+
+    function loop(time) {
+      if (state !== 'running') { looping = false; draw(); return }
+      if (!last) last = time
+      var delta = Math.min(time - last, 100)
+      last = time
+      acc += delta
+      while (acc >= SPEED && state === 'running') {
+        acc -= SPEED
+        step()
+      }
+      draw()
+      requestAnimationFrame(loop)
+    }
+
+    function startLoop() {
+      if (looping) return
+      looping = true
+      last = 0
+      acc = 0
+      requestAnimationFrame(loop)
+    }
+
+    function start() {
+      reset()
+      state = 'running'
+      setUI()
+      startLoop()
+    }
+
+    function pause() {
+      if (state !== 'running') return
+      state = 'paused'
+      setUI()
+      draw()
+    }
+
+    function resume() {
+      if (state !== 'paused') return
+      state = 'running'
+      setUI()
+      startLoop()
+    }
+
+    btn.addEventListener('click', function () {
+      if (state === 'paused') resume()
+      else start()
+      btn.blur()
+    })
+
+    document.addEventListener('keydown', function (event) {
+      var t = event.target
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return
+      var key = event.key
+      if (key === ' ' || key === 'Spacebar') {
+        if (state === 'running') { event.preventDefault(); pause() }
+        else if (state === 'paused' && inView) { event.preventDefault(); resume() }
+        return
+      }
+      if (state !== 'running') return
+      var map = {
+        ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
+        ArrowDown: [0, 1], s: [0, 1], S: [0, 1],
+        ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
+        ArrowRight: [1, 0], d: [1, 0], D: [1, 0]
+      }
+      if (map[key]) {
+        event.preventDefault()
+        turn(map[key][0], map[key][1])
+      }
+    })
+
+    var touchStart = null
+    canvas.addEventListener('touchstart', function (event) {
+      var touch = event.changedTouches[0]
+      touchStart = { x: touch.clientX, y: touch.clientY }
+    }, { passive: true })
+    canvas.addEventListener('touchend', function (event) {
+      if (!touchStart || state !== 'running') { touchStart = null; return }
+      var touch = event.changedTouches[0]
+      var dx = touch.clientX - touchStart.x
+      var dy = touch.clientY - touchStart.y
+      touchStart = null
+      if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return
+      if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0)
+      else turn(0, dy > 0 ? 1 : -1)
+    }, { passive: true })
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) pause()
+    })
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting
+        if (!inView) pause()
+      }, { threshold: 0.3 }).observe(canvas)
+    }
+
+    reset()
+    setUI()
+    draw()
+  })()
+  </script>
 
   <section class="contact" id="contact">
     <div class="section-label" style="padding-top:0;">Get in touch</div>

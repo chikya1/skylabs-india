@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Admin | SKYLabs India</title>
+<link rel="icon" type="image/png" href="/images/skylabs-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Inter:wght@300;400;500&display=swap" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold: #a07830;
+  --gold-light: #c9a96e;
+  --bg: #ffffff;
+  --surface: #f7f6f3;
+  --border: #e8e6e0;
+  --border-mid: #d4d0c8;
+  --text: #0f0e0c;
+  --muted: #4a4740;
+  --dim: #8a8680;
+  --faint: #b8b4ac;
+  --red: #c0392b;
+  --green: #2d7a4f;
+}
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; font-size: 14px; }
+h1 { font-family: 'EB Garamond', serif; font-weight: 400; font-size: 34px; letter-spacing: -0.01em; margin-bottom: 1.25rem; }
+
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+.login-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2rem; }
+.login-card .brand { margin-bottom: 1.5rem; }
+.field-label { display: block; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); font-weight: 500; margin-bottom: 0.5rem; }
+input[type="password"], select, textarea { width: 100%; background: #fff; border: 1px solid var(--border-mid); color: var(--text); padding: 10px 12px; border-radius: 4px; outline: none; }
+input[type="password"]:focus, select:focus, textarea:focus { border-color: var(--gold); }
+textarea { resize: vertical; }
+
+.brand { font-family: 'EB Garamond', serif; font-size: 22px; color: var(--text); }
+.brand span { color: var(--gold); }
+.brand small { font-family: 'Inter', sans-serif; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin-left: 8px; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--gold); border: 1px solid var(--gold-light); padding: 9px 16px; border-radius: 3px; cursor: pointer; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.btn:hover { background: rgba(160, 120, 48, 0.06); }
+.btn.solid { background: var(--text); color: #fff; border-color: var(--text); }
+.btn.small { padding: 6px 12px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.link-btn { background: none; border: none; color: var(--dim); cursor: pointer; text-decoration: underline; font-size: 13px; }
+
+.error { color: var(--red); font-size: 13px; margin-top: 0.75rem; }
+.hint { color: var(--dim); font-size: 13px; }
+.empty, .soon { color: var(--dim); padding: 2rem 0; }
+
+.app { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.sidebar { border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 0; height: 100vh; }
+#menu { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.menu-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: none; border: none; padding: 10px 12px; border-radius: 4px; cursor: pointer; color: var(--muted); }
+.menu-item:hover { background: var(--surface); }
+.menu-item.active { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: inset 2px 0 0 var(--gold); }
+.badge { background: var(--gold); color: #fff; border-radius: 10px; font-size: 11px; padding: 1px 8px; font-weight: 500; }
+.main { padding: 2rem 2.25rem 4rem; min-width: 0; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 1rem; }
+.toolbar select { width: auto; min-width: 200px; }
+.chip { background: #fff; border: 1px solid var(--border-mid); color: var(--muted); padding: 7px 14px; border-radius: 16px; cursor: pointer; }
+.chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; }
+th { text-align: left; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); font-weight: 500; padding: 8px 12px; border-bottom: 1px solid var(--border-mid); }
+td { padding: 14px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover { background: var(--surface); }
+.nowrap { white-space: nowrap; }
+.break { word-break: break-word; }
+.msg { white-space: pre-wrap; word-break: break-word; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+tr.open .clamp { display: block; overflow: visible; }
+.reply { display: none; margin-top: 8px; color: var(--gold); font-size: 13px; }
+tr.open .reply { display: inline-block; }
+
+.g-name { font-weight: 500; }
+.g-url, .g-email { display: block; font-size: 13px; color: var(--gold); word-break: break-all; }
+.g-email { color: var(--muted); }
+.g-msg { margin-top: 6px; color: var(--muted); }
+.pill { display: inline-block; font-size: 11px; padding: 2px 10px; border-radius: 10px; border: 1px solid var(--border-mid); }
+.pill.new { color: var(--gold); border-color: var(--gold-light); }
+.pill.added { color: var(--green); border-color: var(--green); }
+.pill.rejected { color: var(--dim); }
+.actions { display: flex; flex-direction: column; gap: 8px; min-width: 240px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.note-row { display: flex; align-items: center; gap: 8px; }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 1rem; gap: 0.75rem; }
+  #menu { flex-direction: row; overflow-x: auto; flex: none; }
+  .menu-item { width: auto; white-space: nowrap; }
+  .main { padding: 1.25rem 1rem 3rem; }
+  h1 { font-size: 28px; }
+  table, thead, tbody, tr, td { display: block; }
+  thead { display: none; }
+  tr { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; padding: 10px 12px; background: #fff; }
+  td { border: none; padding: 5px 0; }
+  td::before { content: attr(data-label); display: block; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); }
+  .actions { min-width: 0; }
+  .toolbar select { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="login-wrap" hidden>
+  <form id="loginForm" class="login-card">
+    <div class="brand"><span>SKY</span>Labs India <small>Admin</small></div>
+    <label class="field-label" for="password">Password</label>
+    <input type="password" id="password" autocomplete="current-password" required />
+    <p id="loginError" class="error" role="alert" hidden></p>
+    <div style="margin-top: 1.25rem;">
+      <button class="btn solid" type="submit" id="loginButton">Log in</button>
+    </div>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand"><span>SKY</span>Labs India <small>Admin</small></div>
+    <nav id="menu"></nav>
+    <button class="link-btn" id="logout" type="button">Log out</button>
+  </aside>
+  <main class="main">
+    <h1 id="title"></h1>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  const VENTURES = ['Invictus IMC', 'Jemmah', 'Enigma', 'Startup Grant Radar', 'India Coin', 'Other']
+  const STATUS_LABELS = { new: 'New', added: 'Added', rejected: 'Rejected' }
+
+  const state = {
+    section: 'inbox',
+    newGrants: 0,
+    inbox: { venture: 'all', rows: [], more: false, loading: false, error: '' },
+    grants: { status: 'new', rows: [], more: false, loading: false, error: '' }
+  }
+
+  // To add a venture later: add one line here. Without a load function it shows Coming soon.
+  const SECTIONS = [
+    { id: 'inbox', label: 'Inbox', load: function () { loadInbox(false) } },
+    { id: 'grants', label: 'Startup Grant Radar', load: function () { loadGrants(false) }, badge: function () { return state.newGrants } },
+    { id: 'enigma', label: 'Enigma' },
+    { id: 'jemmah', label: 'Jemmah' },
+    { id: 'coin', label: 'India Coin' }
+  ]
+
+  function el(tag, props, kids) {
+    const node = document.createElement(tag)
+    const keys = Object.keys(props || {})
+    keys.forEach(function (key) {
+      const val = props[key]
+      if (key === 'class') node.className = val
+      else if (key === 'text') node.textContent = val
+      else if (key === 'on') Object.keys(val).forEach(function (name) { node.addEventListener(name, val[name]) })
+      else if (val !== undefined && val !== null && val !== false) node.setAttribute(key, val === true ? '' : val)
+    })
+    const list = kids || []
+    list.forEach(function (kid) {
+      if (kid) node.appendChild(typeof kid === 'string' ? document.createTextNode(kid) : kid)
+    })
+    return node
+  }
+
+  async function api(action, data) {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(Object.assign({ action: action }, data || {}))
+    })
+    let json = {}
+    try { json = await res.json() } catch (e) { json = {} }
+    if (res.status === 401 && action !== 'login') {
+      showLogin()
+      throw new Error('Please log in')
+    }
+    if (!res.ok) throw new Error(json.error || 'Something went wrong')
+    return json
+  }
+
+  function formatTime(value) {
+    if (!value) return ''
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return String(value)
+    return date.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  }
+
+  function isEmail(value) {
+    return /^[^\s@?&#]+@[^\s@?&#]+$/.test(String(value || ''))
+  }
+
+  function isWebUrl(value) {
+    return /^https?:\/\/\S+$/i.test(String(value || ''))
+  }
+
+  function shellQuote(text) {
+    return "'" + String(text).replace(/[\r\n\t]+/g, ' ').trim().replace(/'/g, "'\\''") + "'"
+  }
+
+  function trackingCommand(row) {
+    return 'python3 tools/add_source.py ' + shellQuote(row.name) + ' ' + shellQuote(row.url) + ' --level Central'
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch (e) { /* try the older way */ }
+    try {
+      const area = document.createElement('textarea')
+      area.value = text
+      area.setAttribute('readonly', '')
+      area.style.position = 'fixed'
+      area.style.opacity = '0'
+      document.body.appendChild(area)
+      area.select()
+      const ok = document.execCommand('copy')
+      document.body.removeChild(area)
+      return ok
+    } catch (e) {
+      return false
+    }
+  }
+
+  function makeTable(headers, body) {
+    const head = el('tr', {}, headers.map(function (name) { return el('th', { text: name }) }))
+    return el('table', {}, [el('thead', {}, [head]), body])
+  }
+
+  function showLogin() {
+    document.getElementById('app').hidden = true
+    document.getElementById('login').hidden = false
+    const input = document.getElementById('password')
+    input.value = ''
+    input.focus()
+  }
+
+  async function showApp() {
+    document.getElementById('login').hidden = true
+    document.getElementById('app').hidden = false
+    await refreshCounts()
+    openSection(state.section)
+  }
+
+  async function refreshCounts() {
+    try {
+      const out = await api('counts')
+      state.newGrants = out.newGrants || 0
+    } catch (e) { /* the menu keeps the old number */ }
+    renderMenu()
+  }
+
+  function renderMenu() {
+    const menu = document.getElementById('menu')
+    menu.textContent = ''
+    SECTIONS.forEach(function (section) {
+      const count = section.badge ? section.badge() : 0
+      menu.appendChild(el('button', {
+        class: 'menu-item' + (state.section === section.id ? ' active' : ''),
+        type: 'button',
+        on: { click: function () { openSection(section.id) } }
+      }, [
+        el('span', { text: section.label }),
+        count > 0 ? el('span', { class: 'badge', text: String(count) }) : null
+      ]))
+    })
+  }
+
+  function openSection(id) {
+    state.section = id
+    renderMenu()
+    const section = SECTIONS.find(function (item) { return item.id === id })
+    document.getElementById('title').textContent = section.label
+    const content = document.getElementById('content')
+    if (!section.load) {
+      content.textContent = ''
+      content.appendChild(el('p', { class: 'soon', text: 'Coming soon' }))
+      return
+    }
+    section.load()
+  }
+
+  async function loadInbox(append) {
+    const box = state.inbox
+    box.loading = true
+    box.error = ''
+    if (!append) box.rows = []
+    renderInbox()
+    try {
+      const out = await api('inbox_list', { venture: box.venture, offset: append ? box.rows.length : 0 })
+      box.rows = append ? box.rows.concat(out.rows) : out.rows
+      box.more = out.rows.length === out.pageSize
+    } catch (e) {
+      box.error = e.message
+    }
+    box.loading = false
+    if (state.section === 'inbox') renderInbox()
+  }
+
+  function renderInbox() {
+    if (state.section !== 'inbox') return
+    const box = state.inbox
+    const content = document.getElementById('content')
+    content.textContent = ''
+    const options = [el('option', { value: 'all', text: 'All ventures' })].concat(
+      VENTURES.map(function (name) { return el('option', { value: name, text: name }) })
+    )
+    const select = el('select', {
+      'aria-label': 'Filter by venture',
+      on: { change: function (e) { box.venture = e.target.value; loadInbox(false) } }
+    }, options)
+    select.value = box.venture
+    content.appendChild(el('div', { class: 'toolbar' }, [
+      select,
+      el('span', { class: 'hint', text: box.loading ? 'Loading...' : box.rows.length + ' shown' })
+    ]))
+    if (box.error) content.appendChild(el('p', { class: 'error', text: box.error }))
+    if (!box.loading && !box.error && box.rows.length === 0) {
+      content.appendChild(el('p', { class: 'empty', text: 'No messages yet.' }))
+    }
+    if (box.rows.length) content.appendChild(inboxTable(box.rows))
+    if (box.more && !box.loading) {
+      content.appendChild(el('button', { class: 'btn', type: 'button', text: 'Load more', on: { click: function () { loadInbox(true) } } }))
+    }
+  }
+
+  function inboxTable(rows) {
+    const body = el('tbody')
+    rows.forEach(function (row) {
+      const messageCell = el('td', { 'data-label': 'Message' }, [el('div', { class: 'msg clamp', text: row.message || '' })])
+      if (isEmail(row.email)) {
+        messageCell.appendChild(el('a', {
+          class: 'reply',
+          href: 'mailto:' + row.email,
+          text: 'Reply by email',
+          on: { click: function (e) { e.stopPropagation() } }
+        }))
+      }
+      const tr = el('tr', { class: 'clickable', tabindex: '0' }, [
+        el('td', { 'data-label': 'Received', class: 'nowrap', text: formatTime(row.created_at) }),
+        el('td', { 'data-label': 'Venture', text: row.venture || 'Not set' }),
+        el('td', { 'data-label': 'Email', class: 'break', text: row.email || '' }),
+        messageCell
+      ])
+      function toggle() { tr.classList.toggle('open') }
+      tr.addEventListener('click', toggle)
+      tr.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() }
+      })
+      body.appendChild(tr)
+    })
+    return makeTable(['Received', 'Venture', 'Email', 'Message'], body)
+  }
+
+  async function loadGrants(append) {
+    const box = state.grants
+    box.loading = true
+    box.error = ''
+    if (!append) box.rows = []
+    renderGrants()
+    try {
+      const out = await api('grants_list', { status: box.status, offset: append ? box.rows.length : 0 })
+      box.rows = append ? box.rows.concat(out.rows) : out.rows
+      box.more = out.rows.length === out.pageSize
+    } catch (e) {
+      box.error = e.message
+    }
+    box.loading = false
+    if (state.section === 'grants') renderGrants()
+  }
+
+  function renderGrants() {
+    if (state.section !== 'grants') return
+    const box = state.grants
+    const content = document.getElementById('content')
+    content.textContent = ''
+    const filters = [['new', 'New'], ['added', 'Added'], ['rejected', 'Rejected'], ['all', 'All']]
+    content.appendChild(el('div', { class: 'toolbar' }, filters.map(function (pair) {
+      return el('button', {
+        class: 'chip' + (box.status === pair[0] ? ' active' : ''),
+        type: 'button',
+        text: pair[1],
+        on: { click: function () { box.status = pair[0]; loadGrants(false) } }
+      })
+    }).concat([el('span', { class: 'hint', text: box.loading ? 'Loading...' : box.rows.length + ' shown' })])))
+    if (box.error) content.appendChild(el('p', { class: 'error', text: box.error }))
+    if (!box.loading && !box.error && box.rows.length === 0) {
+      content.appendChild(el('p', { class: 'empty', text: 'Nothing here.' }))
+    }
+    if (box.rows.length) content.appendChild(grantsTable(box.rows))
+    if (box.more && !box.loading) {
+      content.appendChild(el('button', { class: 'btn', type: 'button', text: 'Load more', on: { click: function () { loadGrants(true) } } }))
+    }
+  }
+
+  function grantsTable(rows) {
+    const body = el('tbody')
+    rows.forEach(function (row) {
+      const suggestion = el('td', { 'data-label': 'Suggestion' }, [
+        el('div', { class: 'g-name', text: row.name || '' }),
+        row.url ? (isWebUrl(row.url)
+          ? el('a', { class: 'g-url', href: row.url, target: '_blank', rel: 'noopener noreferrer nofollow', text: row.url })
+          : el('span', { class: 'g-url', text: row.url })) : null,
+        row.email ? el('span', { class: 'g-email', text: row.email }) : null,
+        row.message ? el('div', { class: 'g-msg msg', text: row.message }) : null
+      ])
+      body.appendChild(el('tr', {}, [
+        el('td', { 'data-label': 'Received', class: 'nowrap', text: formatTime(row.created_at) }),
+        suggestion,
+        el('td', { 'data-label': 'Status' }, [el('span', { class: 'pill ' + row.status, text: STATUS_LABELS[row.status] || row.status })]),
+        el('td', { 'data-label': 'Actions' }, [grantActions(row)])
+      ]))
+    })
+    return makeTable(['Received', 'Suggestion', 'Status', 'Actions'], body)
+  }
+
+  function statusButton(row, status, label) {
+    return el('button', {
+      class: 'btn small',
+      type: 'button',
+      text: label,
+      disabled: row.status === status,
+      on: { click: function () { setGrantStatus(row, status) } }
+    })
+  }
+
+  function grantActions(row) {
+    const buttons = el('div', { class: 'btn-row' }, [
+      statusButton(row, 'added', 'Mark added'),
+      statusButton(row, 'rejected', 'Mark rejected'),
+      statusButton(row, 'new', 'Back to new')
+    ])
+    const noteBox = el('textarea', { rows: '3', maxlength: '1000', placeholder: 'Admin note', 'aria-label': 'Admin note' })
+    noteBox.value = row.admin_note || ''
+    const noteMessage = el('span', { class: 'hint' })
+    const saveButton = el('button', { class: 'btn small', type: 'button', text: 'Save note' })
+    saveButton.addEventListener('click', async function () {
+      saveButton.disabled = true
+      noteMessage.textContent = ''
+      try {
+        const out = await api('grants_update', { id: row.id, admin_note: noteBox.value })
+        row.admin_note = out.row.admin_note
+        noteMessage.textContent = 'Saved'
+      } catch (e) {
+        noteMessage.textContent = e.message
+      }
+      saveButton.disabled = false
+    })
+    const parts = [buttons, noteBox, el('div', { class: 'note-row' }, [saveButton, noteMessage])]
+    if (row.url && String(row.url).trim()) {
+      const copyButton = el('button', { class: 'btn small', type: 'button', text: 'Copy tracking command' })
+      copyButton.addEventListener('click', async function () {
+        const ok = await copyText(trackingCommand(row))
+        copyButton.textContent = ok ? 'Copied' : 'Copy failed'
+        setTimeout(function () { copyButton.textContent = 'Copy tracking command' }, 1800)
+      })
+      parts.push(copyButton)
+    }
+    return el('div', { class: 'actions' }, parts)
+  }
+
+  async function setGrantStatus(row, status) {
+    const box = state.grants
+    try {
+      const out = await api('grants_update', { id: row.id, status: status })
+      row.status = out.row.status
+      if (box.status !== 'all' && row.status !== box.status) {
+        box.rows = box.rows.filter(function (item) { return item.id !== row.id })
+      }
+      box.error = ''
+      await refreshCounts()
+    } catch (e) {
+      box.error = e.message
+    }
+    renderGrants()
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async function (event) {
+    event.preventDefault()
+    const button = document.getElementById('loginButton')
+    const errorBox = document.getElementById('loginError')
+    const input = document.getElementById('password')
+    errorBox.hidden = true
+    button.disabled = true
+    try {
+      await api('login', { password: input.value })
+      input.value = ''
+      await showApp()
+    } catch (e) {
+      errorBox.textContent = e.message
+      errorBox.hidden = false
+    }
+    button.disabled = false
+  })
+
+  document.getElementById('logout').addEventListener('click', async function () {
+    try { await api('logout') } catch (e) { /* leave anyway */ }
+    state.inbox.rows = []
+    state.grants.rows = []
+    showLogin()
+  })
+
+  api('session').then(showApp).catch(showLogin)
+})()
+</script>
+</body>
+</html>
